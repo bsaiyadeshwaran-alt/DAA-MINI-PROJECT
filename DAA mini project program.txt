@@ -1,0 +1,86 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX 1000
+
+// Function to convert string to lowercase
+void toLowerCase(char str[]) {
+    for(int i = 0; str[i]; i++) {
+        str[i] = tolower(str[i]);
+    }
+}
+
+// Function to count matching words
+int countMatchingWords(char text1[], char text2[]) {
+    char *word1, *word2;
+    int matchCount = 0;
+
+    word1 = strtok(text1, " ,.!?\n");
+
+    while(word1 != NULL) {
+        char temp[MAX];
+        strcpy(temp, text2);
+
+        word2 = strtok(temp, " ,.!?\n");
+
+        while(word2 != NULL) {
+            if(strcmp(word1, word2) == 0) {
+                matchCount++;
+                break;
+            }
+            word2 = strtok(NULL, " ,.!?\n");
+        }
+
+        word1 = strtok(NULL, " ,.!?\n");
+    }
+
+    return matchCount;
+}
+
+// Function to count total words
+int countWords(char text[]) {
+    int count = 0;
+    char temp[MAX];
+    strcpy(temp, text);
+
+    char *word = strtok(temp, " ,.!?\n");
+    while(word != NULL) {
+        count++;
+        word = strtok(NULL, " ,.!?\n");
+    }
+    return count;
+}
+
+int main() {
+    char text1[MAX], text2[MAX];
+
+    printf("Enter First Text:\n");
+    fgets(text1, MAX, stdin);
+
+    printf("Enter Second Text:\n");
+    fgets(text2, MAX, stdin);
+
+    // Convert to lowercase for better comparison
+    toLowerCase(text1);
+    toLowerCase(text2);
+
+    int totalWords = countWords(text1);
+    int matchingWords = countMatchingWords(text1, text2);
+
+    float similarity = ((float)matchingWords / totalWords) * 100;
+
+    printf("\n--- Plagiarism Detection Result ---\n");
+    printf("Total Words in Text 1: %d\n", totalWords);
+    printf("Matching Words: %d\n", matchingWords);
+    printf("Similarity: %.2f%%\n", similarity);
+
+    if(similarity > 70)
+        printf("Result: High Plagiarism Detected!\n");
+    else if(similarity > 40)
+        printf("Result: Moderate Plagiarism.\n");
+    else
+        printf("Result: Low or No Plagiarism.\n");
+
+    return 0;
+}
